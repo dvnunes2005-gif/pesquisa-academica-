@@ -26,7 +26,14 @@ jobs:
 
       - name: Install Buildozer and Cython
         run: pip install --upgrade buildozer cython virtualenv
-
+   - name: Pre-accept Android SDK licenses
+     run: |
+       mkdir -p ~/.buildozer/android/platform
+       wget -q https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O /tmp/cmdline-tools.zip
+       mkdir -p ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest
+       unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+       mv /tmp/cmdline-tools/cmdline-tools/* ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/
+       yes | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk --licenses || true
       - name: Build APK with Buildozer
         run: buildozer -v android debug
 
